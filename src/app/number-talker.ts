@@ -1,0 +1,102 @@
+import {PowersOfTen} from './powers-of-ten.enum';
+import {SingleDigits} from './single-digits.enum';
+import {Tens} from './tens.enum';
+import {Teens} from './teens.enum';
+
+export class NumberTalker {
+    tripleCounter: number;
+
+    talkIt(input: number) {
+        let english = '';
+        const inputString = input.toString(10);
+        const numberArray = this.groupToArray(inputString);
+
+        for (let i = 0; i < numberArray.length; i++) {
+            english += this.convertTripleToString(numberArray[i]);
+            if (parseInt(numberArray[i], 10)) {
+                english += ' ' + this.getPowerOfTen(numberArray.length - (i + 1));
+            }
+        }
+
+        return english;
+    }
+
+    groupToArray(number) {
+        const arr = [];
+
+        while (number) {
+            arr.unshift(number.length >= 3 ? number.slice(number.length - 3) : number);
+            number = number.slice(0, -3);
+        }
+
+        return arr;
+    }
+
+    getDigit(digit) {
+        return SingleDigits[digit];
+    }
+
+    getTen(digit) {
+        return Tens[digit - 2];
+    }
+
+    getPowerOfTen(digit) {
+        return PowersOfTen[digit];
+    }
+
+    convertTripleToString(triple) {
+        let english = '';
+
+        if (triple.length > 3) {
+            console.error('The triple passed is longer than 3 chars');
+
+            return 'Error';
+        } else if (triple.length !== 3) {
+            triple = this.padTriple(triple);
+        }
+
+        for (this.tripleCounter = 0; this.tripleCounter < 3; this.tripleCounter++) {
+            const digit = triple[this.tripleCounter];
+
+            if (parseInt(digit, 10)) {
+                english += ' ' + this.stringForPosition(digit, triple);
+            }
+        }
+
+        return english;
+    }
+
+    padTriple(trip) {
+        const zero = '0';
+
+        while (trip.length !== 3) {
+            trip = zero + trip;
+        }
+
+        return trip;
+    }
+
+    stringForPosition(digit, triple) {
+        console.log(this.tripleCounter, digit, triple);
+        let english = '';
+        switch (this.tripleCounter) {
+            case 0:
+                english = this.getDigit(digit);
+                english += ' Hundred';
+            break;
+            case 1:
+                if (digit === '1') {
+                    english = Teens[triple[this.tripleCounter + 1]];
+                    this.tripleCounter++;
+                } else {
+                    english = this.getTen(digit);
+                }
+            break;
+            default:
+                english = this.getDigit(digit);
+            break;
+        }
+
+        return english;
+    }
+}
