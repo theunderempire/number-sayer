@@ -1,10 +1,10 @@
-import { NumberTalkerPage } from './app.po';
+import { NumberSayerPage } from './app.po';
 
 describe('number-talker App', () => {
-  let page: NumberTalkerPage;
+  let page: NumberSayerPage;
 
   beforeEach(() => {
-    page = new NumberTalkerPage();
+    page = new NumberSayerPage();
   });
 
   it('should display welcome message', () => {

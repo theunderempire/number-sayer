@@ -3,7 +3,7 @@ import {SingleDigits} from './single-digits.enum';
 import {Tens} from './tens.enum';
 import {Teens} from './teens.enum';
 
-export class NumberTalker {
+export class NumberSayer {
     tripleCounter: number;
 
     talkIt(input: number) {

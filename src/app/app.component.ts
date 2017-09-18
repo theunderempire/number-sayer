@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import {NumberTalker} from './number-talker';
+import {NumberSayer} from './number-sayer';
 
 @Component({
   selector: 'app-root',
@@ -7,14 +7,14 @@ import {NumberTalker} from './number-talker';
   styleUrls: ['./app.component.css']
 })
 export class AppComponent {
-  title = 'Number Talker';
+  title = 'Number Sayer';
   numberInput = 1;
 
-  talker: NumberTalker;
+  talker: NumberSayer;
   numberOutput: string;
 
   constructor() {
-    this.talker = new NumberTalker();
+    this.talker = new NumberSayer();
     this.numberOutput = this.talker.talkIt(this.numberInput || 0);
   }
 
