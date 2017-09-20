@@ -1,104 +1,190 @@
-import {PowersOfTen} from './enums/powers-of-ten.enum';
+import {PowersOfOneThousand} from './enums/powers-of-one-thousand.enum';
 import {SingleDigits} from './enums/single-digits.enum';
 import {Tens} from './enums/tens.enum';
 import {Teens} from './enums/teens.enum';
 
 export class NumberSayer {
-    tripleCounter: number;
+    /**
+     * A counter needed to hold the index of the current digit in a triple
+     */
+    private tripleCounter: number;
 
-    talkIt(input: number) {
+    /**
+     * Pads a number string to be 3 chars long
+     * @param num
+     * @returns {any}
+     */
+    private static padTriple(num: string) {
+        const zero = '0';
+
+        while (num.length < 3) {
+            num = zero + num;
+        }
+
+        return num;
+    }
+
+    /**
+     * Top level function that converts the input to an array, then returns the input in English
+     * @param {number} input
+     * @returns {string}
+     */
+    sayIt(input: number) {
+        const numberArray = this.groupToArray(input);
+
+        return this.convertArrayToEnglish(numberArray);
+    }
+
+    /**
+     * Takes in a number string and slices it up into triples and adds those triples to an array
+     * @param number
+     * @returns {Array}
+     */
+    groupToArray(number: number) {
+        const arr = [];
+        let numberStr = number.toString(10);
+
+        while (numberStr.length) {
+            arr.unshift(numberStr.length >= 3 ? numberStr.slice(numberStr.length - 3) : NumberSayer.padTriple(numberStr));
+            numberStr = numberStr.slice(0, -3);
+        }
+
+        return arr;
+    }
+
+    /**
+     * Converts a numerical digit to the English string for that digit
+     * @param digit
+     * @returns {any}
+     */
+    getDigit(digit: number) {
+        return SingleDigits[digit];
+    }
+
+    /**
+     * Converts a numerical digit to the English string for that power of ten
+     * @param digit
+     * @returns {any}
+     */
+    getTen(digit: number) {
+        return Tens[digit - 2];
+    }
+
+    /**
+     * Converts an index to the corresponding power of one thousand
+     * @param index
+     * @returns {any}
+     */
+    getPowerOfOneThousand(index: number) {
+        return PowersOfOneThousand[index];
+    }
+
+    /**
+     * Converts the array of triples to english
+     * @param numberArray
+     * @returns {string}
+     */
+    convertArrayToEnglish(numberArray: string[]) {
         const english = [];
-        const inputString = input.toString(10);
-        const numberArray = this.groupToArray(inputString);
 
+        // For each triple: convert it to english, if it requires a string to express, push it and add the power of
+        // one thousand (if applicable)
         for (let i = 0; i < numberArray.length; i++) {
-            const triple = this.convertTripleToString(numberArray[i]);
+            const triple = this.convertTripleToEnglish(numberArray[i]);
 
             if (triple) {
                 english.push(triple);
-            }
 
-            if (parseInt(numberArray[i], 10)) {
-                const ten = this.getPowerOfTen(numberArray.length - (i + 1));
-
-                if (ten) {
-                    english.push(ten);
-                }
+                this.addPowerOfOneThousand(i, numberArray, english);
             }
         }
 
         return english.join(' ');
     }
 
-    groupToArray(number) {
-        const arr = [];
-
-        while (number) {
-            arr.unshift(number.length >= 3 ? number.slice(number.length - 3) : number);
-            number = number.slice(0, -3);
-        }
-
-        return arr;
-    }
-
-    getDigit(digit) {
-        return SingleDigits[digit];
-    }
-
-    getTen(digit) {
-        return Tens[digit - 2];
-    }
-
-    getPowerOfTen(digit) {
-        return PowersOfTen[digit];
-    }
-
-    convertTripleToString(triple) {
+    /**
+     * Converts a single triple to an english string
+     * @param triple
+     * @returns {string}
+     */
+    convertTripleToEnglish(triple: string) {
         const english = [];
 
-        if (triple.length > 3) {
-            console.error('The triple passed is longer than 3 chars');
-
-            return 'Error';
-        } else if (triple.length !== 3) {
-            triple = this.padTriple(triple);
-        }
-
+        // For the length of the triple get a string for each digit
         for (this.tripleCounter = 0; this.tripleCounter < 3; this.tripleCounter++) {
-            const digit = triple[this.tripleCounter];
+            const digit = parseInt(triple[this.tripleCounter], 10);
 
-            if (parseInt(digit, 10)) {
+            // If the triple is all zeroes, don't push anything.
+            // There is no data to display outside the power of 1000
+            if (digit) {
                 english.push(this.stringForPosition(digit, triple));
             }
         }
 
+        // Return the full triple string or null if not needed
         return english.length ? english.join(' ') : null;
     }
 
-    padTriple(trip) {
-        const zero = '0';
+    /**
+     * Adds the power of one thousand for the corresponding triple position (if applicable)
+     * @param index
+     * @param numberArray
+     * @param english
+     */
+    addPowerOfOneThousand(index: number, numberArray: string[], english: string[]) {
+        const ten = this.getPowerOfOneThousand(numberArray.length - (index + 1));
 
-        while (trip.length !== 3) {
-            trip = zero + trip;
+        if (ten) {
+            english.push(ten);
         }
-
-        return trip;
     }
 
-    stringForPosition(digit, triple) {
+    /**
+     * Returns the correct string for a power of one hundred
+     * @param digit
+     * @returns {string}
+     */
+    addPowerOfOneHundred(digit: number) {
+        const hundredDigit = this.getDigit(digit);
+        return hundredDigit + ' Hundred';
+    }
+
+    /**
+     * Returns the correct string for a power of ten
+     * @param digit
+     * @param triple
+     * @returns {any}
+     */
+    addPowerOfTen(digit: number, triple: string) {
+        // If the digit is a 1, it is some sort of 'teen', otherwise it is a standard power of ten
+        return digit === 1 ? this.getTeen(triple) : this.getTen(digit);
+    }
+
+    /**
+     * If the digit is for some sort of teen, we need to increase the counter to skip the single digit, because that
+     * is accounted for by the teen
+     * @param triple
+     * @returns {any}
+     */
+    getTeen(triple: string) {
+        return Teens[triple[++this.tripleCounter]];
+    }
+
+    /**
+     * Returns the string needed for the appropriate digit and position in a triple
+     * @param digit
+     * @param triple
+     * @returns {string}
+     */
+    stringForPosition(digit: number, triple: string) {
         let english = '';
+
         switch (this.tripleCounter) {
             case 0:
-                english = this.getDigit(digit);
-                english += ' Hundred';
+                english = this.addPowerOfOneHundred(digit);
             break;
             case 1:
-                if (digit === '1') {
-                    english = Teens[triple[this.tripleCounter + 1]];
-                    this.tripleCounter++;
-                } else {
-                    english = this.getTen(digit);
-                }
+                english = this.addPowerOfTen(digit, triple);
             break;
             default:
                 english = this.getDigit(digit);

@@ -7,7 +7,6 @@ import { NumberSayer } from './number-sayer';
   styleUrls: ['./app.component.css']
 })
 export class AppComponent {
-  title = 'Number Sayer';
   numberInput = 1;
 
   talker: NumberSayer;
@@ -15,10 +14,10 @@ export class AppComponent {
 
   constructor() {
     this.talker = new NumberSayer();
-    this.numberOutput = this.talker.talkIt(this.numberInput || 0);
+    this.numberOutput = this.talker.sayIt(this.numberInput || 0);
   }
 
   convertToEnglish() {
-    this.numberOutput = this.talker.talkIt(this.numberInput || 0);
+    this.numberOutput = this.talker.sayIt(this.numberInput || 0);
   }
 }

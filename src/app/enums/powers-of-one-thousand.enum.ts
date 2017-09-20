@@ -1,4 +1,4 @@
-export enum PowersOfTen {
+export enum PowersOfOneThousand {
     '',
     'Thousand',
     'Million',
