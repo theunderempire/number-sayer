@@ -25,22 +25,11 @@ export class NumberSayer {
     }
 
     /**
-     * Top level function that converts the input to an array, then returns the input in English
-     * @param {number} input
-     * @returns {string}
-     */
-    sayIt(input: number) {
-        const numberArray = this.groupToArray(input);
-
-        return this.convertArrayToEnglish(numberArray);
-    }
-
-    /**
      * Takes in a number string and slices it up into triples and adds those triples to an array
      * @param number
      * @returns {Array}
      */
-    groupToArray(number: number) {
+    private static groupToArray(number: number) {
         const arr = [];
         let numberStr = number.toString(10);
 
@@ -57,7 +46,7 @@ export class NumberSayer {
      * @param digit
      * @returns {any}
      */
-    getDigit(digit: number) {
+    private static getDigit(digit: number) {
         return SingleDigits[digit];
     }
 
@@ -66,7 +55,7 @@ export class NumberSayer {
      * @param digit
      * @returns {any}
      */
-    getTen(digit: number) {
+    private static getTen(digit: number) {
         return Tens[digit - 2];
     }
 
@@ -75,8 +64,31 @@ export class NumberSayer {
      * @param index
      * @returns {any}
      */
-    getPowerOfOneThousand(index: number) {
+    private static getPowerOfOneThousand(index: number) {
         return PowersOfOneThousand[index];
+    }
+
+    /**
+     * Returns the correct string for a power of one hundred
+     * @param digit
+     * @returns {string}
+     */
+    private static addPowerOfOneHundred(digit: number) {
+        return NumberSayer.getDigit(digit) + ' Hundred';
+    }
+
+    /**
+     * Adds the power of one thousand for the corresponding triple position (if applicable)
+     * @param index
+     * @param numberArray
+     * @param english
+     */
+    private static addPowerOfOneThousand(index: number, numberArray: string[], english: string[]) {
+        const ten = NumberSayer.getPowerOfOneThousand(numberArray.length - (index + 1));
+
+        if (ten) {
+            english.push(ten);
+        }
     }
 
     /**
@@ -84,7 +96,7 @@ export class NumberSayer {
      * @param numberArray
      * @returns {string}
      */
-    convertArrayToEnglish(numberArray: string[]) {
+    private convertArrayToEnglish(numberArray: string[]) {
         const english = [];
 
         // For each triple: convert it to english, if it requires a string to express, push it and add the power of
@@ -94,8 +106,7 @@ export class NumberSayer {
 
             if (triple) {
                 english.push(triple);
-
-                this.addPowerOfOneThousand(i, numberArray, english);
+                NumberSayer.addPowerOfOneThousand(i, numberArray, english);
             }
         }
 
@@ -107,7 +118,7 @@ export class NumberSayer {
      * @param triple
      * @returns {string}
      */
-    convertTripleToEnglish(triple: string) {
+    private convertTripleToEnglish(triple: string) {
         const english = [];
 
         // For the length of the triple get a string for each digit
@@ -126,38 +137,14 @@ export class NumberSayer {
     }
 
     /**
-     * Adds the power of one thousand for the corresponding triple position (if applicable)
-     * @param index
-     * @param numberArray
-     * @param english
-     */
-    addPowerOfOneThousand(index: number, numberArray: string[], english: string[]) {
-        const ten = this.getPowerOfOneThousand(numberArray.length - (index + 1));
-
-        if (ten) {
-            english.push(ten);
-        }
-    }
-
-    /**
-     * Returns the correct string for a power of one hundred
-     * @param digit
-     * @returns {string}
-     */
-    addPowerOfOneHundred(digit: number) {
-        const hundredDigit = this.getDigit(digit);
-        return hundredDigit + ' Hundred';
-    }
-
-    /**
      * Returns the correct string for a power of ten
      * @param digit
      * @param triple
      * @returns {any}
      */
-    addPowerOfTen(digit: number, triple: string) {
+    private addPowerOfTen(digit: number, triple: string) {
         // If the digit is a 1, it is some sort of 'teen', otherwise it is a standard power of ten
-        return digit === 1 ? this.getTeen(triple) : this.getTen(digit);
+        return digit === 1 ? this.getTeen(triple) : NumberSayer.getTen(digit);
     }
 
     /**
@@ -166,7 +153,7 @@ export class NumberSayer {
      * @param triple
      * @returns {any}
      */
-    getTeen(triple: string) {
+    private getTeen(triple: string) {
         return Teens[triple[++this.tripleCounter]];
     }
 
@@ -176,21 +163,32 @@ export class NumberSayer {
      * @param triple
      * @returns {string}
      */
-    stringForPosition(digit: number, triple: string) {
+    private stringForPosition(digit: number, triple: string) {
         let english = '';
 
         switch (this.tripleCounter) {
             case 0:
-                english = this.addPowerOfOneHundred(digit);
+                english = NumberSayer.addPowerOfOneHundred(digit);
             break;
             case 1:
                 english = this.addPowerOfTen(digit, triple);
             break;
             default:
-                english = this.getDigit(digit);
+                english = NumberSayer.getDigit(digit);
             break;
         }
 
         return english;
+    }
+
+    /**
+     * Top level function that converts the input to an array, then returns the input in English
+     * @param {number} input
+     * @returns {string}
+     */
+    public sayIt(input: number) {
+        const numberArray = NumberSayer.groupToArray(input);
+
+        return this.convertArrayToEnglish(numberArray);
     }
 }
