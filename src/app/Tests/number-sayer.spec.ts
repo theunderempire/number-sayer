@@ -1,8 +1,8 @@
 import { TestBed, async } from '@angular/core/testing';
 
-import { AppComponent } from './app.component';
+import { AppComponent } from '../app.component';
 import { FormsModule } from '@angular/forms';
-import { NumberSayer } from './number-sayer';
+import { NumberSayer } from '../NumberSayer/number-sayer';
 
 describe('NumberSayer', () => {
     beforeEach(async(() => {

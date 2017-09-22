@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NumberSayer } from './number-sayer';
+import { NumberSayer } from './NumberSayer/number-sayer';
 
 @Component({
   selector: 'app-root',

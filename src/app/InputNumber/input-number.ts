@@ -33,6 +33,10 @@ export class InputNumber {
         return num;
     }
 
+    /**
+     * Creates the number array on creation
+     * @param input
+     */
     constructor(input) {
         this.number = InputNumber.groupToArray(input);
     }
@@ -52,5 +56,13 @@ export class InputNumber {
      */
     public getInputAt(i) {
         return this.number[i];
+    }
+
+    /**
+     * Returns the whole triple array
+     * @returns {string[]}
+     */
+    public getInput() {
+        return this.number;
     }
 }

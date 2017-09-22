@@ -1,7 +1,7 @@
-import {PowersOfOneThousand} from './enums/powers-of-one-thousand.enum';
-import {Tens} from './enums/tens.enum';
-import {Teens} from './enums/teens.enum';
-import {SingleDigits} from './enums/single-digits.enum';
+import {PowersOfOneThousand} from '../enums/powers-of-one-thousand.enum';
+import {Tens} from '../enums/tens.enum';
+import {Teens} from '../enums/teens.enum';
+import {SingleDigits} from '../enums/single-digits.enum';
 
 export class NumberStringFactory {
     /**
@@ -35,10 +35,9 @@ export class NumberStringFactory {
      * If the digit is for some sort of teen, we need to increase the counter to skip the single digit, because that
      * is accounted for by the teen
      * @param triple
-     * @param counter
      * @returns {any}
      */
-    public static getTeen(triple: string, counter) {
-        return Teens[triple[counter]];
+    public static getTeen(triple: string) {
+        return Teens[triple[2]];
     }
 }

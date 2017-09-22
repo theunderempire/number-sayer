@@ -1,5 +1,5 @@
-import {NumberStringFactory} from './number-string-factory';
-import {InputNumber} from './input-number';
+import {NumberStringFactory} from '../NumberStringFactory/number-string-factory';
+import {InputNumber} from '../InputNumber/input-number';
 
 export class NumberSayer {
     /**
@@ -83,7 +83,16 @@ export class NumberSayer {
      */
     private addPowerOfTen(digit: number, triple: string) {
         // If the digit is a 1, it is some sort of 'teen', otherwise it is a standard power of ten
-        return digit === 1 ? NumberStringFactory.getTeen(triple, ++this.tripleCounter) : NumberStringFactory.getTen(digit);
+        let val = '';
+
+        if (digit === 1) {
+            this.tripleCounter++;
+            val = NumberStringFactory.getTeen(triple);
+        } else {
+            val = NumberStringFactory.getTen(digit);
+        }
+
+        return val;
     }
 
     /**
